@@ -54,13 +54,12 @@
     }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;800;900&family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/exo-2-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/lato-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
 
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
   </script>
 </head>
 <body>
@@ -72,7 +71,7 @@
     <!-- Profile -->
     <section class="profile" aria-labelledby="name">
       <div class="profile__avatar reveal">
-        <img id="avatar" src="assets/img/avatar.png" alt="Buldi's avatar" width="112" height="112" />
+        <img id="avatar" src="assets/img/avatar-400.png" alt="Buldi's avatar" width="112" height="112" />
       </div>
       <h1 class="profile__title reveal" id="name">Hey! I am <span>Buldi</span></h1>
       <p class="profile__role reveal" id="role">GameDev</p>
@@ -81,17 +80,15 @@
 
     <!-- Social links -->
     <section aria-label="Links">
-      <ul class="links" id="link-list" role="list"></ul>
-      <!-- Plain links for crawlers and browsers without JavaScript. Keep in sync with js/data.js. -->
-      <noscript>
-        <ul>
-          <li><a href="https://buldidev.itch.io" rel="me">itch.io</a></li>
-          <li><a href="https://github.com/BuldiDev" rel="me">GitHub</a></li>
-          <li><a href="https://www.youtube.com/@BuldiDev" rel="me">YouTube</a></li>
-          <li><a href="https://www.tiktok.com/@buldidev" rel="me">TikTok</a></li>
-          <li><a href="https://www.instagram.com/buldidev/" rel="me">Instagram</a></li>
-        </ul>
-      </noscript>
+      <!-- Pre-rendered copy of the links in js/data.js (keeps the page from jumping and lets crawlers read them).
+           main.js rebuilds this list on load, so js/data.js stays the source: update both when a link changes. -->
+      <ul class="links" id="link-list" role="list">
+        <li style="--i: 3;"><a class="link link--primary" href="https://buldidev.itch.io" target="_blank" rel="noopener me"><span class="link__icon"><svg class="icon" aria-hidden="true"><use href="#i-itch"></use></svg></span><span class="link__text"><span class="link__label">itch.io</span><span class="link__meta"><span class="link__handle">buldidev.itch.io</span>  ·  Games, assets &amp; devlogs</span></span><span class="link__go"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span></a></li>
+        <li style="--i: 4;"><a class="link" href="https://github.com/BuldiDev" target="_blank" rel="noopener me"><span class="link__icon"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></span><span class="link__text"><span class="link__label">GitHub</span><span class="link__meta"><span class="link__handle">@BuldiDev</span>  ·  Open-source code</span></span><span class="link__go"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span></a></li>
+        <li style="--i: 5;"><a class="link" href="https://www.youtube.com/@BuldiDev" target="_blank" rel="noopener me"><span class="link__icon"><svg class="icon" aria-hidden="true"><use href="#i-youtube"></use></svg></span><span class="link__text"><span class="link__label">YouTube</span><span class="link__meta"><span class="link__handle">@BuldiDev</span>  ·  Videos</span></span><span class="link__go"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span></a></li>
+        <li style="--i: 6;"><a class="link" href="https://www.tiktok.com/@buldidev" target="_blank" rel="noopener me"><span class="link__icon"><svg class="icon" aria-hidden="true"><use href="#i-tiktok"></use></svg></span><span class="link__text"><span class="link__label">TikTok</span><span class="link__meta"><span class="link__handle">@buldidev</span>  ·  Short clips</span></span><span class="link__go"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span></a></li>
+        <li style="--i: 7;"><a class="link" href="https://www.instagram.com/buldidev/" target="_blank" rel="noopener me"><span class="link__icon"><svg class="icon" aria-hidden="true"><use href="#i-instagram"></use></svg></span><span class="link__text"><span class="link__label">Instagram</span><span class="link__meta"><span class="link__handle">@buldidev</span>  ·  Posts &amp; reels</span></span><span class="link__go"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span></a></li>
+      </ul>
     </section>
 
     <!-- Latest releases -->
@@ -130,6 +127,21 @@
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
-  <script type="module" src="js/terrain.js"></script>
+  <script type="module">
+    // 3D map: started only once the page has loaded and is idle, and only where it runs smoothly
+    // (hardware-accelerated WebGL2). Without a GPU the static contour pattern stays and three.js is never downloaded.
+    function startTerrain() {
+      const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      if (!gl) return;
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const gpu = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return;
+      import("./js/terrain.js");
+    }
+    const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(startTerrain, { timeout: 2000 }) : setTimeout(startTerrain, 200));
+    if (document.readyState === "complete") whenIdle();
+    else addEventListener("load", whenIdle, { once: true });
+  </script>
 </body>
 </html>

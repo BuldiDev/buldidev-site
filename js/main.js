@@ -41,6 +41,7 @@
 
   // Links
   var list = document.getElementById("link-list");
+  list.textContent = ""; // index.html ships a pre-rendered copy (no layout jump); rebuild it from data.js
   (S.links || []).forEach(function (l) {
     var a = el("a", {
       class: "link" + (l.primary ? " link--primary" : ""),

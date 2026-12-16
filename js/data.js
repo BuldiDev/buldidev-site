@@ -6,7 +6,7 @@ window.SITE = {
   name: "Buldi",
   role: "GameDev",
   bio: "I make games and open-source tools for Godot. Follow along wherever you hang out.",
-  avatar: "assets/img/avatar.png",
+  avatar: "assets/img/avatar-400.png",
 
   /* Social links, shown in this order. The first one with `primary: true` is highlighted.
    * icon: "itch" | "github" | "youtube" | "x" | "bluesky" | "discord" | "tiktok" | "instagram" | "mail" | "link" */

@@ -61,7 +61,7 @@ float terrainHeight(vec2 local){
 // ---- setup -----------------------------------------------------------------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
 } catch (e) {
   renderer = null;
 }

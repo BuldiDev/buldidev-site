@@ -2,6 +2,13 @@
    BuldiDev — link hub
    Palette taken from the itch.io theme
    ========================================================== */
+/* Self-hosted fonts (latin subset, SIL Open Font License) */
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/exo-2-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 800; font-display: swap; src: url("../assets/fonts/exo-2-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 900; font-display: swap; src: url("../assets/fonts/exo-2-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/lato-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/lato-latin-700-normal.woff2") format("woff2"); }
+
 :root {
   --terra: #ea5a3b;        /* page background (itch body)      */
   --terra-deep: #b23f26;   /* contour lines / borders          */
@@ -35,7 +42,7 @@ body {
   line-height: 1.5;
   color: var(--white);
   /* Static contour pattern: visible until (or instead of) WebGL */
-  background: var(--terra) url("../assets/img/bg-pattern.png") 50% 0 / 1000px repeat;
+  background: var(--terra) url("../assets/img/bg-pattern.webp") 50% 0 / 1000px repeat;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -383,6 +390,10 @@ body.webgl .terrain { opacity: 1; }
   animation-delay: calc(var(--i, 0) * 70ms + 120ms);
 }
 @keyframes rise { to { opacity: 1; transform: none; } }
+/* The profile block only slides (no fade): it is visible from the first paint, so the
+   browser can count the title as the main content right away (Largest Contentful Paint). */
+.profile .reveal { opacity: 1; animation-name: slide; }
+@keyframes slide { to { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
