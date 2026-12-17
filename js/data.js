@@ -27,12 +27,10 @@ window.SITE = {
     // { label: "Email",     handle: "hello@…",   url: "mailto:hello@example.com",           icon: "mail",      note: "Work & collabs" },
   ],
 
-  /* Latest releases are loaded live from your public itch.io RSS feeds.
-   * New uploads show up automatically: nothing to edit here. */
+  /* Latest releases come from js/releases.js. The "Latest releases" workflow rebuilds that file
+   * from this itch.io profile every half hour: a new public page shows up by itself, nothing to edit here. */
   itch: {
     user: "buldidev",
     limit: 6,            // how many releases to show
-    cacheMinutes: 30,    // browser cache, keeps the page fast
-    categories: ["games", "game-assets", "tools", "game-mods", "soundtracks", "comics", "books", "physical-games", "misc"],
   },
 };

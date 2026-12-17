@@ -350,20 +350,6 @@ body.webgl .terrain { opacity: 1; }
 }
 .release-empty a { color: var(--cream); font-weight: 700; }
 
-.release--loading { pointer-events: none; }
-.release--loading .release__body span {
-  display: block;
-  height: 0.8rem;
-  margin: 0.5rem 0;
-  border-radius: 6px;
-  background: rgba(255, 227, 214, 0.12);
-}
-.release--loading .release__body span:nth-child(1) { width: 30%; }
-.release--loading .release__body span:nth-child(2) { width: 75%; height: 1.1rem; }
-.release--loading .release__body span:nth-child(3) { width: 55%; }
-.release--loading .release__cover { animation: shimmer 1.4s ease-in-out infinite alternate; }
-@keyframes shimmer { to { opacity: 0.6; } }
-
 @media (max-width: 420px) {
   .release__desc { display: none; }
   .release { grid-template-columns: 108px 1fr; gap: 0.8rem; }

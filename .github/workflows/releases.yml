@@ -1,0 +1,48 @@
+name: Latest releases
+
+# Rebuilds js/releases.js from the itch.io profile and commits it when a release was added or changed.
+# The site is deployed again by that commit, like by any other push.
+on:
+  schedule:
+    - cron: "7,37 * * * *" # every half hour; GitHub may start it some minutes late
+  workflow_dispatch: # or right away: Actions > Latest releases > Run workflow
+  push:
+    branches: [main]
+    paths:
+      - scripts/update-releases.mjs
+      - .github/workflows/releases.yml
+      - js/data.js
+
+permissions:
+  contents: write
+  actions: write # for the last step
+
+concurrency:
+  group: releases
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the itch.io profile
+        run: node scripts/update-releases.mjs
+
+      - name: Commit js/releases.js if it changed
+        run: |
+          if [ -z "$(git status --porcelain -- js/releases.js)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/releases.js
+          git commit -m "Update the latest releases from itch.io"
+          git pull --rebase
+          git push
+
+      # GitHub switches a scheduled workflow off after 60 days with no activity in the repository
+      - name: Keep the schedule on
+        run: gh workflow enable releases.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
