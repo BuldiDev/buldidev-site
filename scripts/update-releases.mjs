@@ -3,6 +3,7 @@
 // only get it days later, once itch.io has indexed it.
 // Run by .github/workflows/releases.yml, or by hand: node scripts/update-releases.mjs
 import { readFile, writeFile } from "node:fs/promises";
+import { setTimeout as sleep } from "node:timers/promises";
 import vm from "node:vm";
 
 const ROOT = new URL("../", import.meta.url);
@@ -28,6 +29,14 @@ async function readWindow(url) {
 
 async function get(url) {
   const res = await fetch(url, { redirect: "follow" });
+  if (res.status === 429) {
+    await res.body?.cancel();
+    const header = res.headers.get("retry-after")?.trim();
+    const delay = !header ? NaN : /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
+    const error = new Error(url + " answered 429");
+    error.retryAfter = Number.isNaN(delay) ? 30000 : Math.max(1000, delay);
+    throw error;
+  }
   if (!res.ok) throw new Error(url + " answered " + res.status);
   return res.text();
 }
@@ -116,7 +125,28 @@ if (!user) throw new Error("js/data.js has no itch.user");
 const before = (await readWindow(OUT)).RELEASES || [];
 const known = new Map(before.map((r) => [r.id, r]));
 
-const found = parseProfile(await get("https://" + user + ".itch.io/"), user);
+async function getProfile(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await get(url);
+    } catch (error) {
+      if (error.retryAfter === undefined) throw error;
+      // Leave time for project pages and the commit within the five-minute job.
+      if (attempt === 1 && error.retryAfter <= 60000) {
+        console.warn("itch.io rate limit; retrying in " + error.retryAfter / 1000 + "s");
+        await sleep(error.retryAfter);
+        continue;
+      }
+      if (!before.length) throw error;
+      console.warn("::warning::itch.io rate limit (429). Keeping js/releases.js until the next run.");
+      return null;
+    }
+  }
+}
+
+const profile = await getProfile("https://" + user + ".itch.io/");
+if (profile === null) process.exit(0);
+const found = parseProfile(profile, user);
 if (!found.length && before.length) {
   // an empty profile after a full one is far more likely a page this script no longer reads than a creator with nothing left
   throw new Error("No project found on the profile page: js/releases.js left as it was");
