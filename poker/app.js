@@ -1,5 +1,7 @@
 (function () {
   const BROKERS = ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const qb = new URLSearchParams(location.search).get('b');
+  if (qb) BROKERS.splice(0, BROKERS.length, ...qb.split(','));
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -78,7 +80,7 @@
         '<span class="n">' + esc(p.name) + (p.id === room.meId ? '<small>tu</small>' : '') + (fold ? '<small>passa</small>' : '') + '</span>' +
         (b ? '<span class="b">' + b + '</span>' : '') +
         '<span class="c">' + p.chips + '</span></li>';
-    }).join('') || '<li><span class="n" style="opacity:.6">Connessione…</span></li>';
+    }).join('') || '<li><span class="n" style="opacity:.6;white-space:normal">Connessione…' + esc(room.clients.map((c) => c._err || '').filter(Boolean).join(' · ')) + '</span></li>';
     $('log').innerHTML = room.log.slice(-3).map((l) => '<div>' + esc(l.m) + '</div>').join('');
 
     const j = room.joined;

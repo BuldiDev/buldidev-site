@@ -60,7 +60,7 @@
         const down = () => { c._up = false; this._count(); };
         c.on('close', down);
         c.on('offline', down);
-        c.on('error', (e) => { c._err = String((e && e.message) || e); });
+        c.on('error', (e) => { c._err = String((e && e.message) || e); this.onChange(); });
         c.on('message', (t, p) => this._msg(t, p));
         this.clients.push(c);
       });
