@@ -11,7 +11,6 @@
   };
   let room = null;
   let t0 = 0;
-  window.onerror = (m, f, l) => { const e = document.getElementById('jsErr'); if (e) e.textContent = 'Errore: ' + m + ' (' + l + ')'; };
   let sel = new Set();
 
   let who = {};
@@ -53,6 +52,7 @@
     $('home').style.display = 'none';
     $('table').style.display = 'block';
     $('tcode').textContent = code;
+    if (!window.mqtt || !window.PokerRoom) { window.__err('Libreria di rete non caricata su questo browser'); return; }
     room = new PokerRoom({
       mqtt: window.mqtt, brokers: BROKERS, code: code, me: { id: who.id, name: name },
       start: start, storage: store, onChange: schedule,
@@ -111,12 +111,13 @@
   }
 
   // ---- home ----
-  $('join').onclick = () => {
+  const safe = (fn) => function () { try { return fn.apply(this, arguments); } catch (e) { window.__err('Errore: ' + (e && e.message)); } };
+  $('join').onclick = safe(() => {
     const c = $('code').value.replace(/[^a-z]/gi, '').toUpperCase();
     if (c.length !== 4) { toast('Il codice ha 4 lettere'); return; }
     enter(c, +$('start').value || 1000);
-  };
-  $('create').onclick = () => enter(newCode(), Math.max(1, Math.floor(+$('start').value || 1000)));
+  });
+  $('create').onclick = safe(() => enter(newCode(), Math.max(1, Math.floor(+$('start').value || 1000))));
 
   // ---- azioni ----
   $('chips').onclick = (e) => {
@@ -195,6 +196,8 @@
       else { await navigator.clipboard.writeText(url); toast('Link copiato'); }
     } catch (e) {}
   };
+
+  $('ver').textContent = 'v5 · ok';
 
   // rientro automatico se la pagina viene ricaricata a partita in corso
   const last = store.getItem('poker:last');

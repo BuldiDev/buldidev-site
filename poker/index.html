@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#0b3d2a">
 <meta name="robots" content="noindex">
 <title>Poker Fiches</title>
+<script>
+window.__err=function(m){var e=document.getElementById('fatal');if(!e){e=document.createElement('div');e.id='fatal';e.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#b00020;color:#fff;padding:10px;font:14px sans-serif';(document.body||document.documentElement).appendChild(e);}e.textContent+=m+' | ';};
+window.onerror=function(m,f,l,c){window.__err('Errore: '+m+' @'+String(f).split('/').pop()+':'+l+':'+c);};
+window.addEventListener('unhandledrejection',function(e){window.__err('Promise: '+(e.reason&&e.reason.message||e.reason));});
+</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -151,9 +156,10 @@ dialog p{margin:0 0 12px;opacity:.75}
 </dialog>
 
 <div class="toast" id="toast"></div>
+<div id="ver" style="position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none">v5 · script non caricato</div>
 
-<script src="mqtt.min.js?4"></script>
-<script src="core.js?4"></script>
-<script src="app.js?4"></script>
+<script src="mqtt.min.js?5"></script>
+<script src="core.js?5"></script>
+<script src="app.js?5"></script>
 </body>
 </html>
