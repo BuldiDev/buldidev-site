@@ -50,6 +50,15 @@ label{display:block;font-size:13px;opacity:.8;margin:14px 0 6px;text-transform:u
 .pl li{display:flex;align-items:center;gap:10px;background:#0003;border-radius:14px;padding:10px 12px}
 .pl li.me{outline:2px solid #f2c14e88}
 .pl li.fold{opacity:.45}
+.pl li.turn{background:#f2c14e33;outline:2px solid #f2c14e}
+.pl .o{opacity:.55;font-size:13px;min-width:14px}
+.turnbar{text-align:center;font-weight:800;margin:12px 0 0;padding:10px;border-radius:14px;background:#0003}
+.turnbar.mine{background:#f2c14e;color:#2a1c00}
+.ord{display:flex;align-items:center;gap:6px;background:#ffffff14;border-radius:14px;padding:6px 6px 6px 12px}
+.ord.cur{outline:2px solid #f2c14e}
+.ord .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord button{padding:10px 12px;font-size:14px}
+.ord button:not(.gold):not(.red){background:#ffffff1c}
 .pl .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl .n small{font-weight:400;opacity:.7;margin-left:6px}
 .pl .b{background:#f2c14e;color:#2a1c00;border-radius:99px;padding:2px 10px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -120,6 +129,7 @@ dialog p{margin:0 0 12px;opacity:.75}
     <b id="pot">0</b>
     <button class="gold" id="award">Assegna il piatto</button>
   </div>
+  <div class="turnbar" id="turn"></div>
   <ul class="pl" id="players"></ul>
   <div class="log" id="log"></div>
 
@@ -148,19 +158,22 @@ dialog p{margin:0 0 12px;opacity:.75}
 
 <dialog id="dMenu">
   <h2>Tavolo</h2>
-  <p>Ricarica o correggi le tue fiches, togli un giocatore, oppure esci.</p>
+  <p id="menuP"></p>
   <div class="row" style="margin-bottom:10px">
     <input id="setChips" type="number" inputmode="numeric" placeholder="Le mie fiches">
     <button id="setOk" style="flex:.6">Imposta</button>
   </div>
-  <div class="pick" id="kick"></div>
+  <div id="hostBox">
+    <label style="margin-top:4px">Ordine dei turni</label>
+    <div id="order" style="display:grid;gap:6px;margin-bottom:14px"></div>
+  </div>
   <div class="row"><button class="red" id="leave">Esci dal tavolo</button><button class="ghost" id="mClose">Chiudi</button></div>
 </dialog>
 
 <div class="toast" id="toast"></div>
-<div id="ver" style="position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none">v6 · script non caricato</div>
+<div id="ver" style="position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none">v7 · script non caricato</div>
 
-<script src="core.js?6"></script>
-<script src="app.js?6"></script>
+<script src="core.js?7"></script>
+<script src="app.js?7"></script>
 </body>
 </html>
