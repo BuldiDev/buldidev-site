@@ -1,5 +1,5 @@
 (function () {
-  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const BROKERS = ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -181,6 +181,7 @@
     setTimeout(exit, 500);
   };
 
+  $('dot').onclick = () => alert(room.clients.map((c, i) => BROKERS[i].split('/')[2] + ': ' + (c._up ? 'ok' : 'no ' + (c._err || ''))).join('\n'));
   $('share').onclick = async () => {
     const url = location.origin + location.pathname + '#' + room.code;
     try {
