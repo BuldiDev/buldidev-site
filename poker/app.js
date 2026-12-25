@@ -9,6 +9,21 @@
     setItem: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
     removeItem: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
   };
+  // la libreria di rete si carica a parte, così i pulsanti funzionano subito
+  (function () {
+    const sc = document.createElement('script');
+    sc.src = 'mqtt.min.js?6';
+    sc.onerror = () => window.__err('Libreria di rete bloccata o non scaricata (prova a disattivare Brave Shields per questo sito)');
+    document.head.appendChild(sc);
+  })();
+  // iOS vecchi senza <dialog>
+  document.querySelectorAll('dialog').forEach((d) => {
+    if (typeof d.showModal !== 'function') {
+      d.classList.add('fb');
+      d.showModal = () => d.setAttribute('open', '');
+      d.close = () => d.removeAttribute('open');
+    }
+  });
   let room = null;
   let t0 = 0;
   let sel = new Set();
@@ -45,6 +60,8 @@
     const name = $('name').value.trim().slice(0, 14);
     if (!name) { $('name').classList.add('bad'); $('nameErr').style.display = 'block'; $('name').focus(); return; }
     t0 = Date.now(); setTimeout(schedule, 9000);
+    if (!window.PokerRoom) { window.__err('core.js non caricato'); return; }
+    if (!window.mqtt) { toast('Carico… riprova tra un attimo'); return; }
     who.name = name;
     store.setItem('poker:me', JSON.stringify(who));
     store.setItem('poker:last', code);
@@ -52,7 +69,6 @@
     $('home').style.display = 'none';
     $('table').style.display = 'block';
     $('tcode').textContent = code;
-    if (!window.mqtt || !window.PokerRoom) { window.__err('Libreria di rete non caricata su questo browser'); return; }
     room = new PokerRoom({
       mqtt: window.mqtt, brokers: BROKERS, code: code, me: { id: who.id, name: name },
       start: start, storage: store, onChange: schedule,
@@ -118,6 +134,8 @@
     enter(c, +$('start').value || 1000);
   });
   $('create').onclick = safe(() => enter(newCode(), Math.max(1, Math.floor(+$('start').value || 1000))));
+
+  ['join', 'create'].forEach((id) => $(id).addEventListener('touchend', (e) => { e.preventDefault(); $(id).onclick(); }));
 
   // ---- azioni ----
   $('chips').onclick = (e) => {
@@ -197,7 +215,7 @@
     } catch (e) {}
   };
 
-  $('ver').textContent = 'v5 · ok';
+  $('ver').textContent = 'v6 · ok';
 
   // rientro automatico se la pagina viene ricaricata a partita in corso
   const last = store.getItem('poker:last');

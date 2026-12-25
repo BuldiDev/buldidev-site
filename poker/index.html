@@ -19,7 +19,7 @@ body{font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f3
   touch-action:manipulation}
 button,input{font:inherit;color:inherit}
 button{border:0;border-radius:14px;padding:14px 10px;font-weight:700;background:#1d7a50;cursor:pointer}
-button:active{transform:scale(.97);filter:brightness(1.15)}
+button:active{filter:brightness(1.2)}
 button:disabled{opacity:.35}
 input{width:100%;padding:14px;border-radius:14px;border:2px solid #ffffff2e;background:#0003;outline:0}
 input:focus{border-color:#f2c14e}
@@ -68,6 +68,8 @@ label{display:block;font-size:13px;opacity:.8;margin:14px 0 6px;text-transform:u
 .bar input{padding:12px}
 dialog{border:0;border-radius:20px;background:#0e3324;color:inherit;width:min(92vw,440px);padding:18px}
 dialog::backdrop{background:#000a}
+dialog:not([open]){display:none}
+dialog.fb[open]{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;box-shadow:0 0 0 100vmax #000a}
 dialog h2{margin:0 0 4px}
 dialog p{margin:0 0 12px;opacity:.75}
 .pick{display:grid;gap:6px;margin-bottom:14px}
@@ -156,10 +158,9 @@ dialog p{margin:0 0 12px;opacity:.75}
 </dialog>
 
 <div class="toast" id="toast"></div>
-<div id="ver" style="position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none">v5 · script non caricato</div>
+<div id="ver" style="position:fixed;right:8px;bottom:4px;font-size:11px;opacity:.5;pointer-events:none">v6 · script non caricato</div>
 
-<script src="mqtt.min.js?5"></script>
-<script src="core.js?5"></script>
-<script src="app.js?5"></script>
+<script src="core.js?6"></script>
+<script src="app.js?6"></script>
 </body>
 </html>
