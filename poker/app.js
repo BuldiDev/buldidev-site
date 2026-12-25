@@ -10,12 +10,15 @@
     removeItem: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
   };
   let room = null;
+  let t0 = 0;
+  window.onerror = (m, f, l) => { const e = document.getElementById('jsErr'); if (e) e.textContent = 'Errore: ' + m + ' (' + l + ')'; };
   let sel = new Set();
 
   let who = {};
   try { who = JSON.parse(store.getItem('poker:me') || '{}') || {}; } catch (e) {}
   if (!who.id) who.id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   $('name').value = who.name || '';
+  $('name').oninput = () => { $('name').classList.remove('bad'); $('nameErr').style.display = 'none'; };
 
   function toast(m) {
     const t = $('toast');
@@ -41,7 +44,8 @@
 
   function enter(code, start) {
     const name = $('name').value.trim().slice(0, 14);
-    if (!name) { toast('Scrivi il tuo nome'); $('name').focus(); return; }
+    if (!name) { $('name').classList.add('bad'); $('nameErr').style.display = 'block'; $('name').focus(); return; }
+    t0 = Date.now(); setTimeout(schedule, 9000);
     who.name = name;
     store.setItem('poker:me', JSON.stringify(who));
     store.setItem('poker:last', code);
@@ -80,7 +84,7 @@
         '<span class="n">' + esc(p.name) + (p.id === room.meId ? '<small>tu</small>' : '') + (fold ? '<small>passa</small>' : '') + '</span>' +
         (b ? '<span class="b">' + b + '</span>' : '') +
         '<span class="c">' + p.chips + '</span></li>';
-    }).join('') || '<li><span class="n" style="opacity:.6;white-space:normal">Connessione…' + esc(room.clients.map((c) => c._err || '').filter(Boolean).join(' · ')) + '</span></li>';
+    }).join('') || '<li><span class="n" style="opacity:.6;white-space:normal">' + (Date.now() - t0 > 8500 ? 'Non riesco a collegarmi. Controlla internet, poi ricarica la pagina (prova anche senza Wi‑Fi).' : 'Connessione…') + esc(room.clients.map((c) => c._err || '').filter(Boolean).join(' · ')) + '</span></li>';
     $('log').innerHTML = room.log.slice(-3).map((l) => '<div>' + esc(l.m) + '</div>').join('');
 
     const j = room.joined;

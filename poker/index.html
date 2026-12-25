@@ -18,6 +18,8 @@ button:active{transform:scale(.97);filter:brightness(1.15)}
 button:disabled{opacity:.35}
 input{width:100%;padding:14px;border-radius:14px;border:2px solid #ffffff2e;background:#0003;outline:0}
 input:focus{border-color:#f2c14e}
+input.bad{border-color:#ff6b6b;background:#ff6b6b22}
+.err{color:#ff9a9a;font-weight:600;margin-top:6px}
 .gold{background:#f2c14e;color:#2a1c00}
 .red{background:#b23a3a}
 .ghost{background:#ffffff1c}
@@ -78,6 +80,8 @@ dialog p{margin:0 0 12px;opacity:.75}
   <p class="sub">Le carte sono vere, le fiches stanno qui.</p>
   <label for="name">Il tuo nome</label>
   <input id="name" maxlength="14" autocomplete="off" placeholder="Es. Buldi">
+  <div id="nameErr" class="err" style="display:none">Scrivi prima il tuo nome qui sopra.</div>
+  <div id="jsErr" class="err"></div>
   <div id="joinBox">
     <label for="code">Codice tavolo</label>
     <div class="row">
@@ -148,8 +152,8 @@ dialog p{margin:0 0 12px;opacity:.75}
 
 <div class="toast" id="toast"></div>
 
-<script src="mqtt.min.js?3"></script>
-<script src="core.js?3"></script>
-<script src="app.js?3"></script>
+<script src="mqtt.min.js?4"></script>
+<script src="core.js?4"></script>
+<script src="app.js?4"></script>
 </body>
 </html>
