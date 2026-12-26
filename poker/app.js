@@ -12,7 +12,7 @@
   // la libreria di rete si carica a parte, così i pulsanti funzionano subito
   (function () {
     const sc = document.createElement('script');
-    sc.src = 'mqtt.min.js?7';
+    sc.src = 'mqtt.min.js?6';
     sc.onerror = () => window.__err('Libreria di rete bloccata o non scaricata (prova a disattivare Brave Shields per questo sito)');
     document.head.appendChild(sc);
   })();
@@ -27,7 +27,6 @@
   let room = null;
   let t0 = 0;
   let sel = new Set();
-  let wasMine = false;
 
   let who = {};
   try { who = JSON.parse(store.getItem('poker:me') || '{}') || {}; } catch (e) {}
@@ -93,22 +92,12 @@
     $('handn').textContent = 'Mano ' + room.hand.n;
     const pot = room.pot();
     $('pot').textContent = pot;
-    const list = room.order();
-    const hostId = room.meta && room.meta.host;
-    const cur = room.turn.cur;
-    const host = room.isHost();
-    const mine = room.myTurn();
-    const curP = cur && list.find((p) => p.id === cur);
-    $('turn').textContent = mine ? 'Tocca a te' : curP ? 'Tocca a ' + curP.name : pot > 0 ? (host ? 'Mano finita: assegna il piatto' : 'Mano finita: ' + (room.hostName() || 'il capotavolo') + ' assegna il piatto') : 'In attesa dei giocatori';
-    $('turn').classList.toggle('mine', mine);
-    if (mine && !wasMine) { toast('Tocca a te'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
-    wasMine = mine;
-    $('players').innerHTML = list.map((p, i) => {
+    const list = room.list();
+    $('players').innerHTML = list.map((p) => {
       const b = room.inHand(p);
       const fold = p.hand === room.hand.n && p.folded;
-      return '<li class="' + (p.id === room.meId ? 'me ' : '') + (p.id === cur ? 'turn ' : '') + (fold ? 'fold' : '') + '">' +
-        '<span class="o">' + (i + 1) + '</span>' +
-        '<span class="n">' + esc(p.name) + (p.id === hostId ? '<small>★</small>' : '') + (p.id === room.meId ? '<small>tu</small>' : '') + (fold ? '<small>passa</small>' : '') + '</span>' +
+      return '<li class="' + (p.id === room.meId ? 'me ' : '') + (fold ? 'fold' : '') + '">' +
+        '<span class="n">' + esc(p.name) + (p.id === room.meId ? '<small>tu</small>' : '') + (fold ? '<small>passa</small>' : '') + '</span>' +
         (b ? '<span class="b">' + b + '</span>' : '') +
         '<span class="c">' + p.chips + '</span></li>';
     }).join('') || '<li><span class="n" style="opacity:.6;white-space:normal">' + (Date.now() - t0 > 8500 ? 'Non riesco a collegarmi. Controlla internet, poi ricarica la pagina (prova anche senza Wi‑Fi).' : 'Connessione…') + esc(room.clients.map((c) => c._err || '').filter(Boolean).join(' · ')) + '</span></li>';
@@ -128,12 +117,12 @@
       $('chips').dataset.k = key;
       $('chips').innerHTML = vals.map((v) => '<button data-v="' + v + '">' + v + '</button>').join('');
     }
-    const broke = !mine || me.chips <= 0;
-    document.querySelectorAll('#chips button,#bet,#allin,#amt').forEach((b) => (b.disabled = broke));
-    $('call').disabled = !mine;
-    $('fold').disabled = !mine || me.folded;
-    $('undo').disabled = !j || !room.canUndo();
-    $('award').style.display = host ? '' : 'none';
+    const broke = !j || me.chips <= 0;
+    document.querySelectorAll('#chips button,#bet,#allin').forEach((b) => (b.disabled = broke));
+    $('call').disabled = !j;
+    $('fold').disabled = !j || me.folded;
+    $('undo').disabled = !j || !room.undo.length;
+    $('award').disabled = !j;
     $('award').textContent = pot > 0 ? 'Assegna il piatto' : 'Nuova mano';
   }
 
@@ -149,22 +138,19 @@
   ['join', 'create'].forEach((id) => $(id).addEventListener('touchend', (e) => { e.preventDefault(); $(id).onclick(); }));
 
   // ---- azioni ----
-  // le fiches si sommano nell'importo; il turno passa solo quando premi Punta
   $('chips').onclick = (e) => {
     const v = e.target && e.target.dataset && +e.target.dataset.v;
-    if (v) { $('amt').value = Math.min((Math.floor(+$('amt').value) || 0) + v, room.me.chips); buzz(); }
+    if (v) { room.bet(v); buzz(); }
   };
   $('bet').onclick = () => {
     const v = Math.floor(+$('amt').value);
-    if (!(v > 0)) { toast('Scegli le fiches o scrivi un importo'); return; }
-    const r = room.bet(v);
-    if (r < 0) { toast('Devi mettere almeno ' + -r + ' per chiamare'); return; }
-    $('amt').value = ''; $('amt').blur(); buzz();
+    if (!(v > 0)) { toast('Scrivi un importo'); $('amt').focus(); return; }
+    room.bet(v); $('amt').value = ''; $('amt').blur(); buzz();
   };
-  $('call').onclick = () => { room.call(); $('amt').value = ''; buzz(); };
-  $('fold').onclick = () => { room.fold(); $('amt').value = ''; buzz(); };
+  $('call').onclick = () => { room.call(); buzz(); };
+  $('fold').onclick = () => { room.fold(); buzz(); };
   $('undo').onclick = () => { room.undoBet(); buzz(); };
-  $('allin').onclick = () => { if (confirm('All-in con ' + room.me.chips + ' fiches?')) { room.allIn(); $('amt').value = ''; buzz(); } };
+  $('allin').onclick = () => { if (confirm('All-in con ' + room.me.chips + ' fiches?')) { room.allIn(); buzz(); } };
 
   // ---- piatto ----
   function drawPick() {
@@ -195,24 +181,10 @@
   };
 
   // ---- menu ----
-  function drawOrder() {
-    const host = room.isHost();
-    $('hostBox').style.display = host ? '' : 'none';
-    $('menuP').textContent = host
-      ? 'Sei il capotavolo: decidi tu l\'ordine dei turni e a chi tocca.'
-      : 'Ricarica o correggi le tue fiches, oppure esci. Turni e piatto li gestisce ' + (room.hostName() || 'il capotavolo') + '.';
-    if (!host) return;
-    const ord = room.order();
-    $('order').innerHTML = ord.map((p, i) =>
-      '<div class="ord' + (p.id === room.turn.cur ? ' cur' : '') + '" data-id="' + esc(p.id) + '"><span class="n">' + (i + 1) + '. ' + esc(p.name) + '</span>' +
-      '<button data-a="up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button data-a="down"' + (i === ord.length - 1 ? ' disabled' : '') + '>↓</button>' +
-      '<button data-a="turn" class="gold">Turno</button>' +
-      '<button data-a="kick" class="red"' + (p.id === room.meId ? ' disabled' : '') + '>✕</button></div>').join('');
-  }
   $('menu').onclick = () => {
     $('setChips').value = '';
-    drawOrder();
+    $('kick').innerHTML = room.list().filter((p) => p.id !== room.meId).map((p) =>
+      '<button data-id="' + esc(p.id) + '"><span>Togli ' + esc(p.name) + '</span><span>✕</span></button>').join('');
     $('dMenu').showModal();
   };
   $('mClose').onclick = () => $('dMenu').close();
@@ -222,18 +194,11 @@
     room.setChips(+v);
     $('dMenu').close();
   };
-  $('order').onclick = (e) => {
+  $('kick').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const p = room.players.get(b.parentNode.dataset.id);
-    if (!p) return;
-    const a = b.dataset.a;
-    if (a === 'up') room.move(p.id, -1);
-    else if (a === 'down') room.move(p.id, 1);
-    else if (a === 'turn') room.giveTurn(p.id);
-    else if (a === 'kick' && confirm('Togliere ' + p.name + ' dal tavolo?')) room.remove(p.id);
-    drawOrder();
-    buzz();
+    const p = room.players.get(b.dataset.id);
+    if (p && confirm('Togliere ' + p.name + ' dal tavolo?')) { room.remove(p.id); $('dMenu').close(); }
   };
   $('leave').onclick = () => {
     if (!confirm('Uscire dal tavolo? Le tue fiches spariscono.')) return;
@@ -250,7 +215,7 @@
     } catch (e) {}
   };
 
-  $('ver').textContent = 'v7 · ok';
+  $('ver').textContent = 'v6 · ok';
 
   // rientro automatico se la pagina viene ricaricata a partita in corso
   const last = store.getItem('poker:last');
